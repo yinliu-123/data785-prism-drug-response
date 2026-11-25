@@ -43,7 +43,14 @@ These commands are for Ubuntu 24.04 LTS and Python 3.12. They install the CPU bu
    python -m pip install -r requirements.txt
    ```
 
-Before running the demo or generating the report, extract the supplied artifact ZIP into the project folder. The `demo_inputs/` and `results/` folders should be alongside `run_project.py`.
+5. Extract the demo and report artifacts. Download `grading-repo-artifacts.zip` from [GitHub Releases](https://github.com/yinliu-123/data785-prism-drug-response/releases) once it is available, or use the copy supplied with the coursework. Place the ZIP next to `run_project.py`, then run these commands from the project folder.
+
+   ```bash
+   .venv/bin/python -m zipfile -e grading-repo-artifacts.zip .
+   ls -d demo_inputs/ results/
+   ```
+
+   The last command should list both directories.
 
 If you open a new terminal, run `source .venv/bin/activate` from the project folder before running the commands below.
 
