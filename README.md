@@ -11,36 +11,41 @@ See [Report.pdf](Report.pdf) for detailed data source, data process methods, mod
 
 ## Setup
 
-These Windows instructions cover the quick start, report, and source data preparation. A GPU is optional.
+These commands are for Ubuntu 24.04 LTS and Python 3.12. They install the CPU build of PyTorch for the quick start, report, and source data preparation.
 
+1. Check your Ubuntu version and install Git and Python 3.12.
 
-1. Install [Python 3.12](https://www.python.org/downloads/) and [Git](https://git-scm.com/download/win) if needed.
-2. Clone the repository and open the project folder in PowerShell.
-      ```powershell
+   ```bash
+   cat /etc/os-release
+   sudo apt update
+   sudo apt install git python3.12 python3.12-venv
+   python3.12 --version
+   ```
+
+2. Clone the repository and enter the project folder.
+
+   ```bash
    git clone https://github.com/yinliu-123/data785-prism-drug-response.git
    cd data785-prism-drug-response
    ```
 
-3. Create a virtual environment. 
+3. Create and activate a virtual environment.
 
-   ```powershell
-   py -3.12 -m venv .venv
+   ```bash
+   python3.12 -m venv .venv
+   source .venv/bin/activate
    ```
 
-4. Install the CPU build of PyTorch. If you want to use your GPU, install a compatible [GPU-enabled build of PyTorch 2.13.0](https://pytorch.org/get-started/previous-versions/) in the same virtual environment instead. 
-   ```powershell
-   .\.venv\Scripts\python.exe -m pip install "torch==2.13.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+4. Install PyTorch and the project dependencies.
+
+   ```bash
+   python -m pip install "torch==2.13.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+   python -m pip install -r requirements.txt
    ```
 
-5. Install the remaining dependencies.
+Before running the demo or generating the report, extract the supplied artifact ZIP into the project folder. The `demo_inputs/` and `results/` folders should be alongside `run_project.py`.
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-In the commands below, use `.\.venv\Scripts\python.exe` in place of `python` to run them in the virtual environment. On macOS or Linux, the executable inside an existing `.venv` is
-`./.venv/bin/python`.
-
-6. Before running the demo or generating the report, extract the supplied artifact ZIP into the project folder. The `demo_inputs/` and `results/` folders should be alongside `run_project.py`.
+If you open a new terminal, run `source .venv/bin/activate` from the project folder before running the commands below.
 
 ## Quick start
 
