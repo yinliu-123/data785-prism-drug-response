@@ -43,7 +43,7 @@ These commands are for Ubuntu 24.04 LTS and Python 3.12. They install the CPU bu
    python -m pip install -r requirements.txt
    ```
 
-5. Extract the demo and report artifacts. Download `grading-repo-artifacts.zip` from [GitHub Releases](https://github.com/yinliu-123/data785-prism-drug-response/releases) once it is available, or use the copy supplied with the coursework. Place the ZIP next to `run_project.py`, then run these commands from the project folder.
+5. Extract the demo and report artifacts. Download [grading-repo-artifacts.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-artifacts.zip). Place the ZIP next to `run_project.py`, then run these commands from the project folder.
 
    ```bash
    .venv/bin/python -m zipfile -e grading-repo-artifacts.zip .
