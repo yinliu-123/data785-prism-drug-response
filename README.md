@@ -16,24 +16,35 @@ preparation. You can complete these steps without a GPU.
 
 1. Install [Python 3.12](https://www.python.org/downloads/) if you do not
    already have it.
-2. In File Explorer, open the project folder that contains `run_project.py`
+2. Clone the repository to download a copy of the project. Install
+   [Git for Windows](https://git-scm.com/download/win) if you do not have Git.
+   In File Explorer, open the folder where you want to keep the project. Click
+   the address bar, type `powershell`, and press Enter. Paste the command
+   below into PowerShell and press Enter. Wait for it to create the
+   `data785-prism-drug-response` folder.
+
+   ```powershell
+   git clone https://github.com/yinliu-123/data785-prism-drug-response.git
+   ```
+
+3. In File Explorer, open the project folder that contains `run_project.py`
    and `requirements.txt`. Click the address bar, type `powershell`, and press
    Enter. This opens PowerShell in the project folder.
-3. Paste the command below into PowerShell and press Enter. It creates a
+4. Paste the command below into PowerShell and press Enter. It creates a
    folder named `.venv` for this project's Python packages.
 
    ```powershell
    py -3.12 -m venv .venv
    ```
 
-4. Paste the next command and press Enter. It installs the CPU build of
+5. Paste the next command and press Enter. It installs the CPU build of
    PyTorch. Wait for the PowerShell prompt to return before continuing.
 
    ```powershell
    .\.venv\Scripts\python.exe -m pip install "torch==2.13.0+cpu" --index-url https://download.pytorch.org/whl/cpu
    ```
 
-5. Paste the next command and press Enter. It installs the remaining packages
+6. Paste the next command and press Enter. It installs the remaining packages
    listed in `requirements.txt`.
 
    ```powershell
