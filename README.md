@@ -11,16 +11,39 @@ See [Report.pdf](Report.pdf) for detailed data source, data process methods, mod
 
 ## Setup
 
-Use Python 3.12. Install the CPU build of PyTorch if you only want the quick
-start, report, or source preparation.
+These Windows instructions set up the quick start, report, and source data
+preparation. You can complete these steps without a GPU.
 
-```powershell
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt
-```
+1. Install [Python 3.12](https://www.python.org/downloads/) if you do not
+   already have it.
+2. In File Explorer, open the project folder that contains `run_project.py`
+   and `requirements.txt`. Click the address bar, type `powershell`, and press
+   Enter. This opens PowerShell in the project folder.
+3. Paste the command below into PowerShell and press Enter. It creates a
+   folder named `.venv` for this project's Python packages.
 
-Activate the environment or use its Python executable in the commands below.
-On macOS or Linux the executable is `.venv/bin/python`.
+   ```powershell
+   py -3.12 -m venv .venv
+   ```
+
+4. Paste the next command and press Enter. It installs the CPU build of
+   PyTorch. Wait for the PowerShell prompt to return before continuing.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install "torch==2.13.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+   ```
+
+5. Paste the next command and press Enter. It installs the remaining packages
+   listed in `requirements.txt`.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+When you run commands from the sections below, replace the opening `python`
+with `.\.venv\Scripts\python.exe` so the commands use the packages you just
+installed. On macOS or Linux, the executable inside an existing `.venv` is
+`./.venv/bin/python`.
 
 The local submission checkout already contains the demo and report artifacts.
 For a fresh clone, extract the separately supplied artifact ZIP into the
