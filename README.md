@@ -1,8 +1,13 @@
-# PRISM drug-response prediction
+# Multimodal Learning for Drug Response Prediction in Cancer
+This coursework submission shows how to rebuild the dataset from source data, reproduce the main modeling results, and run the demo. For the final model and application, see [CellWhisper_GAT_MHA](REPO_URL_PLACEHOLDER).
 
-This submission compares graph-based drug-response models using PRISM AUC
-labels and DepMap RNA-seq profiles. The core comparison uses a fixed 09B
-base split. Target adaptation uses separate reserved acquisition and test pairs.
+## Project design
+The models use a drug’s molecular graph and a cancer cell line’s gene expression profile to predict the PRISM drug response area under the curve (AUC) for that drug–cell line pair.<br>
+Each model has two branches. One encodes the gene expression profile, and the other uses a graph attention network (GAT) to encode the drug’s molecular graph. All model variants use GAT for the molecular branch, following a prior study. The experiments compare five gene expression embedding methods (list to be added) and two ways to combine the embeddings: concatenation and multi-head attention (MHA).<br>
+Model names follow the format `gene.expression.embedding_graph.embedding_combine`. The three parts identify the gene expression embedding method, the molecular graph embedding method, and the method used to combine them.<br>
+The main model comparison uses the same fixed data split from notebook `09B`. The target adaptation experiments use separate held-out sets of drug–cell line pairs for acquisition and testing.
+
+See [Report.pdf](Report.pdf) for detailed data source, data process methods, model architectures, technical specifications, and performance metrics.
 
 ## Setup
 
