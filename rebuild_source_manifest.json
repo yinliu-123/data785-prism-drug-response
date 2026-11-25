@@ -1,0 +1,74 @@
+{
+  "PRISM__screening/secondary-screen-dose-response-curve-parameters.csv": {
+    "bytes": 264340589,
+    "sha256": "88d1013506e0cd6f191a51c5f3fdd3fb2be54f8afb4e19a5d1f8538e81fbfec8"
+  },
+  "PRISM__screening/secondary-screen-cell-line-info.csv": {
+    "bytes": 40979,
+    "sha256": "b93436b5f4bcf5fd14589697be4ca8f99ffd99d639223080380bc514c3718d27"
+  },
+  "DepMap_expression/OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv": {
+    "bytes": 394997160,
+    "sha256": "252d1fedc7014953b19ffe5d68151b4df973c8078b12c9e5ccd97e292548d177"
+  },
+  "DepMap_expression/Model.csv": {
+    "bytes": 789805,
+    "sha256": "65eb1895800e71a963a3ab56e5d08c8d006cb0d9e7aa68f7e34a3810a2a3cbc7"
+  },
+  "Reference/XGDP_source/landmark_genes.txt": {
+    "bytes": 78247,
+    "sha256": "09c434db467772941a6a21eee9aa97459b3161f890adffd3cd9e0e5b56ece6b8"
+  },
+  "Reference/XGDP_source/source_commit.txt": {
+    "bytes": 40,
+    "sha256": "7ab77225c3f1ba92beb9146d6cdd6709d9c31c54c6f5aea631ad7a184ad400e7"
+  },
+  "Reference/XGDP_source/utils_preproc.py": {
+    "bytes": 25372,
+    "sha256": "f942b35747e6ecee9d743f06b8f225b58a578fa1d1eaa15c25e1d356efe5081f"
+  },
+  "data/processed/drug_graphs/drug_smiles_manual_supplied.csv": {
+    "bytes": 17654,
+    "sha256": "e8a4e17476374774ed1624990ea87af1147b1c91427e2f8f5d7456952673e9de"
+  },
+  "DepMap_expression/OmicsExpressionRawReadCountHumanAllGenes.csv": {
+    "bytes": 376367274,
+    "sha256": "cda231bf94d7e8b7ab18d1a6b16b43207169812aa6d54e678d2ea577a0bd2b39"
+  },
+  "tmp/10_embedding_models/hgnc_complete_set.txt": {
+    "bytes": 17037207,
+    "sha256": "46b83736ec351f15e22331575dce2f08416c5233765b26a08c65e6b42e56b651"
+  },
+  "tmp/10_embedding_models/geneformer-12L-30M/config.json": {
+    "bytes": 567,
+    "sha256": "a82b9cf2cb830be227bfbbe5a4c5d62723f49fac892ca37c541d0ef40a0e1de9"
+  },
+  "tmp/10_embedding_models/geneformer-12L-30M/pytorch_model.bin": {
+    "bytes": 158467410,
+    "sha256": "812f8d85e5ecf9d64c268f052f6ece2c1906bc4f1aecf70d5144b2598386b615"
+  },
+  "tmp/10_embedding_models/Geneformer-V1-10M/config.json": {
+    "bytes": 565,
+    "sha256": "9cf69ca3bdb0215c4188b54c451b6f02adfe68b8f66011a57d0f32845133fd4b"
+  },
+  "tmp/10_embedding_models/Geneformer-V1-10M/model.safetensors": {
+    "bytes": 41183536,
+    "sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14"
+  },
+  "tmp/10_embedding_models/cellwhisperer_projection.pt": {
+    "bytes": 25236401,
+    "sha256": "2ce4deebb3c8038e233c654786ec6ce4922811a9120de406ec8e4340d2f88c8d"
+  },
+  "tmp/10_embedding_models/geneformer/gene_dictionaries_30m/ensembl_mapping_dict_gc30M.pkl": {
+    "bytes": 584125,
+    "sha256": "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869"
+  },
+  "tmp/10_embedding_models/geneformer/gene_dictionaries_30m/gene_median_dictionary_gc30M.pkl": {
+    "bytes": 940965,
+    "sha256": "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39"
+  },
+  "tmp/10_embedding_models/geneformer/gene_dictionaries_30m/token_dictionary_gc30M.pkl": {
+    "bytes": 788424,
+    "sha256": "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1"
+  }
+}

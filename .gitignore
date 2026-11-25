@@ -1,0 +1,15 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+tmp/
+rebuild/
+demo_inputs/
+results/
+colab/
+PRISM__screening/
+DepMap_expression/
+data/processed/*
+!data/processed/drug_graphs/
+data/processed/drug_graphs/*
+!data/processed/drug_graphs/drug_smiles_manual_supplied.csv
+report_outputs/

@@ -1,0 +1,2 @@
+/data/processed/drug_graphs/drug_smiles_manual_supplied.csv -text
+/Reference/XGDP_source/* -text
