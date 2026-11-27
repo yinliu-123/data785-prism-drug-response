@@ -56,8 +56,6 @@ If you open a new terminal, run `source .venv/bin/activate` from the project fol
 
 ## Quick start
 
-## Quick start
-
 Run these commands from the project folder with the virtual environment active. The demo supports two modes for the five full-cohort models listed below. Both modes score the same eight drug–cell line validation pairs. The bundles in `demo_inputs/` package those pairs in the formats required by the different models.
 
 Use `--model` to select a model. The default is `CellWhisperer_GAT_MHA`. To see the command options, run:
@@ -98,22 +96,16 @@ All five models were trained on the full base cohort. Model names follow the `Ex
 
 ## Reproduce the report tables on CPU
 
-```powershell
+From the project folder, run the following command with the virtual environment active:
+
+```bash
 python run_project.py report
 ```
 
-This recomputes RMSE, Pearson correlation, and R-squared from the archived
-validation predictions and checks them against the original run reports.
-It writes `validation_comparison.csv`, `learning_curves.png`, and
-`adaptation_comparison.csv` to a new folder under `report_outputs/`.
-The adaptation table includes the frozen model, uncertainty sampling,
-the primary random draw, and the mean across twenty random draws.
-Notebooks 20â€“23 walk through the fine-tuning analyses. Their default
-mode opens the saved evidence. To rerun adaptation, stage the rebuilt
-CellWhisperer bundle under `colab/`, the rebuilt known-target split and
-graph tensors under `data/processed/`, and the full CellWhisperer
-embedding matrix under `results/full_raw_count_cellwhisperer/` using
-the same relative paths as in the rebuild output.
+The command reproduces the report tables from archived results without rerunning training or fine-tuning. It creates a new folder under `report_outputs/` with these files:
+
+- **Model training:** `validation_comparison.csv` contains the metrics for [Table X placeholder], recomputed from archived validation predictions and checked against the original run reports. `learning_curves.png` shows the training curves.
+- **Fine-tuning:** `adaptation_comparison.csv` contains the recomputed metrics for [Table Y placeholder].
 
 ## Rebuild from source
 
