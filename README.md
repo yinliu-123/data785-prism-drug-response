@@ -116,9 +116,32 @@ to fit the models.
 1. Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
    and extract it into the project folder. Confirm that `PRISM__screening/`
    and `DepMap_expression/` are alongside `run_project.py`.
-2. [Set up the pinned embedding assets](#set-up-embedding-assets). These are
-   required for the CellWhisperer and Geneformer training bundles.
-3. From the project folder, activate the virtual environment and run:
+2. Prepare the files used to generate the CellWhisperer and Geneformer
+   embeddings. From the project folder with the virtual environment active,
+   provide the `hgnc_complete_set.txt` snapshot from the
+   [HGNC archive](https://www.genenames.org/download/archive/) that matches
+   `rebuild_source_manifest.json`. Replace the example path with the location
+   of your file.
+
+   ```bash
+   python scripts/setup_embedding_assets.py --download --hgnc "path/to/hgnc_complete_set.txt"
+   ```
+
+   The setup script downloads the missing Geneformer files and, if needed,
+   the official CellWhisperer checkpoint (about 1.46 GB). It extracts the
+   projection weights, verifies the required files against the manifest, and
+   stores them in `tmp/10_embedding_models/`. If you already have
+   all the files in that directory, verify them with:
+
+   ```bash
+   python scripts/setup_embedding_assets.py
+   ```
+
+   To reuse a local copy of the full CellWhisperer checkpoint, add
+   `--cellwhisperer-checkpoint PATH` to the setup command. For a cache in a
+   different directory, use `--output PATH` when setting up the assets and
+   `--model-assets PATH` when rebuilding.
+3. Run the rebuild from the same project folder and virtual environment.
 
    ```bash
    python scripts/rebuild_from_source.py
@@ -206,28 +229,4 @@ exact training trajectory.
 Source catalogs are available from the [Broad PRISM Repurposing resource](https://depmap.org/repurposing/),
 the [DepMap data portal](https://depmap.org/portal/download/), and the
 [HGNC archive](https://www.genenames.org/download/archive/). Select files that
-match the source manifest. The setup command below prepares the model assets before the embedding rebuild.
-
-### Set up embedding assets
-
-If you already have the project cache, verify it locally:
-
-```bash
-python scripts/setup_embedding_assets.py
-```
-
-To populate an empty cache, provide the exact HGNC snapshot matching
-`rebuild_source_manifest.json`. The optional download flag fetches missing
-Geneformer files and the official CellWhisperer checkpoint. The setup
-extracts just the projection tensors from that checkpoint. The upstream
-checkpoint download is about 1.46 GB. To use an existing copy, pass
-`--cellwhisperer-checkpoint PATH`.
-
-```bash
-python scripts/setup_embedding_assets.py --download --hgnc "path/to/hgnc_complete_set.txt"
-```
-
-Setup checks each file against the manifest before placing it in
-`tmp/10_embedding_models/`. Use `--output PATH` to stage elsewhere, and pass
-the same path to the rebuild with `--model-assets PATH`. Prep and download
-are separate from model training.
+match the source manifest.
