@@ -122,22 +122,16 @@ to fit the models.
 
    All three paths should be listed. If either folder is missing, check
    whether the ZIP extracted into an extra subfolder.
-2. Prepare the files used to generate the CellWhisperer and Geneformer
-   embeddings. From the project folder with the virtual environment active,
-   provide the `hgnc_complete_set.txt` snapshot from the
-   [HGNC archive](https://www.genenames.org/download/archive/) that matches
-   `rebuild_source_manifest.json`. Replace the example path with the location
-   of your file.
-
+2. Download the HGNC archive file. Go to [HGNC archive](https://www.genenames.org/download/archive/), scroll to the bottom and find 'Current tab separated hgnc_complete_set file', download the file`hgnc_complete_set.txt' linked to it. This file gets update frequently. The nearest archive version is 'hgnc_complete_set_2026-10-06.txt', look for archive after this one for a exactly reproduce if the file get updated. Store the file under the project folder.
+3. Download the files used to generate the CellWhisperer and Geneformer
+   embeddings. Replace the example path with the location
+   of your 'hgnc_complete_set.txt' and run the script below.
    ```bash
    python scripts/setup_embedding_assets.py --download --hgnc "path/to/hgnc_complete_set.txt"
    ```
 
-   The setup script downloads the missing Geneformer files and, if needed,
-   the official CellWhisperer checkpoint (about 1.46 GB). It extracts the
-   projection weights, verifies the required files against the manifest, and
-   stores them in `tmp/10_embedding_models/`. If you already have
-   all the files in that directory, verify them with:
+On a fresh setup, the script downloads the Geneformer files and the official CellWhisperer checkpoint (about 1.46 GB). It extracts the projection weights required by the rebuild. If you already have the verified projection weights or a local checkpoint, the script will skip the checkpoint download.
+Verify that the set up with:
 
    ```bash
    python scripts/setup_embedding_assets.py
