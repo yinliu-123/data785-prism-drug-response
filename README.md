@@ -151,59 +151,28 @@ The command writes these bundles to `rebuild/training_inputs/colab/`.
 
 The verification report is saved to `rebuild/training_inputs/rebuild_verification.json`.
 
-For another rebuild, use `--output PATH` to choose a new output directory.
-Pass `--compare PATH` with a directory
-containing the original full training ZIPs to check
-the rebuilt model inputs against the archived training ZIPs. The comparison
-checks the member contents because notebook source, ZIP metadata, and
-serialized tensor containers may differ. The command writes its checks to
-`rebuild_verification.json`.
-
-### Source inputs
-
-Place the original files in these paths relative to the project root, or
-pass a directory with the same layout to `--source-root`.
-
-| Source | Files |
-|---|---|
-| PRISM Repurposing Secondary Screen | `PRISM__screening/secondary-screen-dose-response-curve-parameters.csv` and `secondary-screen-cell-line-info.csv` |
-| DepMap expression and model metadata | `DepMap_expression/OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv` and `Model.csv` |
-| Project structure decisions | `data/processed/drug_graphs/drug_smiles_manual_supplied.csv` |
-| XGDP reference snapshot | `Reference/XGDP_source/landmark_genes.txt`, `source_commit.txt`, and `utils_preproc.py` |
-| DepMap raw counts | `DepMap_expression/OmicsExpressionRawReadCountHumanAllGenes.csv` |
-
-For the embedding rebuild, supply the pinned model assets in
-`tmp/10_embedding_models/` or pass `--model-assets PATH`. The runner's
-`EMBEDDING_ASSETS` list gives the precise filenames and layout. These are the
-HGNC mapping snapshot, Geneformer 12L and V1 weights/configs, the three 30M
-Geneformer dictionaries, and the extracted CellWhisperer CLIP v1 projection.
-The embedding notebooks record checkpoints, revisions, and checksums in their
-generated provenance files. The breast TPM and raw-count embedding notebooks
-run first to reproduce the cross-check used by the full-cohort embedding work.
+The repository includes the manual SMILES file and XGDP reference files needed for the data rebuild. See
+[`rebuild_source_manifest.json`](rebuild_source_manifest.json) for the exact
+input filenames and checksums. 
 
 ### What the rebuild produces
 
 | Notebooks | Output |
 |---|---|
-| 01 and 02 | PRISM response labels, breast subset, matched DepMap profiles and expression |
-| 03 | Ordered 978-gene landmark inputs and gene manifest |
-| 04 and 05 | Selected SMILES, graph tables, graph tensors, and matched response pairs |
-| 09A and 09B | Seed-42 adaptation pools and fixed tests, then the grouped base split and `09_base_training_bundle.zip` |
-| 10, 13, 14, 14B, 16, and 16B | Full-cohort CellWhisperer and Geneformer 12L embeddings and the corresponding training ZIPs |
+| 01 and 02 | PRISM drug response labels and matched DepMap expression profiles for the full and breast cohorts |
+| 03 | Expression inputs for 978 landmark genes and a manifest that records their order |
+| 04 and 05 | Selected SMILES, molecular graph tables and tensors, and drug–cell line pairs linked to those graphs |
+| 09A | Fine-tuning cohorts reserved with seed 42, including target assignments, acquisition candidates and labels, and fixed test labels |
+| 09B | Grouped base training and validation splits, packaged in `09_base_training_bundle.zip` |
+| 10 and 13 | Breast-cohort embeddings for comparing TPM and raw-count inputs |
+| 14 and 14B | Full-cohort CellWhisperer embeddings, packaged in `15_full_cellwhisperer_bundle.zip` |
+| 16 and 16B | Full-cohort Geneformer 12L embeddings, packaged in `17_full_geneformer_12l_bundle.zip` |
 
-The base ZIP supplies `pairs_with_splits.csv`, `expression.csv`, and
-`graphs.pt` to notebooks 09C, 09D, and 19. The embedding build adds
-`cellwhisperer.csv` to the bundle for notebook 15 and `geneformer_12l.csv`
-to the bundle for notebook 17. The five full-cohort training notebooks
-consume these ZIPs on a GPU runtime. Quick Start includes a compact Geneformer V1 breast pilot bundle.
-The full historical breast bundle is separate from this base-cohort rebuild.
+The base bundle contains the split assignments (`pairs_with_splits.csv`), landmark gene expression (`expression.csv`), and molecular graph tensors (`graphs.pt`). Notebooks 09C, 09D, and 19 use this bundle. Notebook 15 uses the CellWhisperer bundle, which adds `cellwhisperer.csv`. Notebook 17 uses the Geneformer 12L bundle, which adds `geneformer_12l.csv`.
 
-`rebuild_source_manifest.json` records the exact source and model-asset
-sizes and SHA-256 hashes used in the project. The local verification used
-Python 3.12 with the versions in `requirements.txt`. Install those
-dependencies in a fresh environment before using the runner outside this
-workspace. For a CPU-only setup, use the CPU build of the listed PyTorch
-version for your platform.
+The rebuild prepares these inputs on CPU. The five training notebooks use the resulting bundles in a separate GPU runtime.
+
+See [`rebuild_source_manifest.json`](rebuild_source_manifest.json) for the filenames, sizes, and SHA-256 checksums of the original source files and embedding assets.
 
 ### Train from the rebuilt bundles
 
