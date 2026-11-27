@@ -122,25 +122,19 @@ to fit the models.
 
    All three paths should be listed. If either folder is missing, check
    whether the ZIP extracted into an extra subfolder.
-2. Download the HGNC archive file. Go to [HGNC archive](https://www.genenames.org/download/archive/), scroll to the bottom and find 'Current tab separated hgnc_complete_set file', download the file`hgnc_complete_set.txt' linked to it. This file gets update frequently. The nearest archive version is 'hgnc_complete_set_2026-10-06.txt', look for archive after this one for a exactly reproduce if the file get updated. Store the file under the project folder.
-3. Download the files used to generate the CellWhisperer and Geneformer
-   embeddings. Replace the example path with the location
-   of your 'hgnc_complete_set.txt' and run the script below.
-   ```bash
-   python scripts/setup_embedding_assets.py --download --hgnc "path/to/hgnc_complete_set.txt"
-   ```
-
-On a fresh setup, the script downloads the Geneformer files and the official CellWhisperer checkpoint (about 1.46 GB). It extracts the projection weights required by the rebuild. If you already have the verified projection weights or a local checkpoint, the script will skip the checkpoint download.
-Verify that the set up with:
+2. Download [grading-repo-embedding-assets.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-embedding-assets.zip)
+   and place it alongside `run_project.py`. It contains the exact HGNC
+   snapshot, Geneformer files, and CellWhisperer projection weights used for
+   the rebuild. From the project folder with the virtual environment active,
+   extract the ZIP and verify its files against the project manifest:
 
    ```bash
+   python -m zipfile -e grading-repo-embedding-assets.zip .
    python scripts/setup_embedding_assets.py
    ```
 
-   To reuse a local copy of the full CellWhisperer checkpoint, add
-   `--cellwhisperer-checkpoint PATH` to the setup command. For a cache in a
-   different directory, use `--output PATH` when setting up the assets and
-   `--model-assets PATH` when rebuilding.
+   The verification command should report `All 9 assets verified` in
+   `tmp/10_embedding_models/`.
 3. Run the rebuild from the same project folder and virtual environment.
 
    ```bash
