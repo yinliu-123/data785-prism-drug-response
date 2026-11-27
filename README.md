@@ -107,20 +107,30 @@ the same relative paths as in the rebuild output.
 
 ## Rebuild from source
 
-Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
-and extract it into the project folder so `PRISM__screening/` and
-`DepMap_expression/` are alongside `run_project.py`. Follow the embedding
-asset setup below, then run this command from the project folder with the
-virtual environment active.
+This workflow prepares the training inputs for all five full-cohort models on
+CPU. Use the [training notebooks](#train-from-the-rebuilt-bundles) separately
+to fit the models.
 
-```bash
-python scripts/rebuild_from_source.py
-```
+1. Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
+   and extract it into the project folder. Confirm that `PRISM__screening/`
+   and `DepMap_expression/` are alongside `run_project.py`.
+2. [Set up the pinned embedding assets](#set-up-embedding-assets). These are
+   required for the CellWhisperer and Geneformer training bundles.
+3. From the project folder, activate the virtual environment and run:
 
-The command runs the preparation notebooks on CPU and writes all three
-training bundles for the five full-cohort models to
-`rebuild/training_inputs/colab/`. Model training runs separately in the
-notebooks listed below.
+   ```bash
+   python scripts/rebuild_from_source.py
+   ```
+
+The command writes these bundles to `rebuild/training_inputs/colab/`.
+
+| Training bundle | Models |
+|---|---|
+| `09_base_training_bundle.zip` | `CNN_GAT_concat`, `CNN_GAT_MHA`, `Transformer_GAT_MHA` |
+| `15_full_cellwhisperer_bundle.zip` | `CellWhisperer_GAT_MHA` |
+| `17_full_geneformer_12l_bundle.zip` | `Geneformer12L_GAT_MHA` |
+
+The verification report is saved to `rebuild/training_inputs/rebuild_verification.json`.
 
 For another rebuild, use `--output PATH` to choose a new output directory.
 Pass `--compare PATH` with a directory
