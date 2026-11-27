@@ -107,17 +107,23 @@ the same relative paths as in the rebuild output.
 
 ## Rebuild from source
 
-Quick Start uses archived inputs. To regenerate the full-cohort training
-inputs from the original data, run the preparation notebooks in a fresh output
-directory with the rebuild command below. This step runs on CPU and does not
-train the response models.
+Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
+and extract it into the project folder so `PRISM__screening/` and
+`DepMap_expression/` are alongside `run_project.py`. Follow the embedding
+asset setup below, then run this command from the project folder with the
+virtual environment active.
 
-```powershell
-python scripts/rebuild_from_source.py --output rebuild/base
-python scripts/rebuild_from_source.py --output rebuild/embeddings --with-embeddings
+```bash
+python scripts/rebuild_from_source.py
 ```
 
-Use a new output directory each time. Pass `--compare PATH` with a directory
+The command runs the preparation notebooks on CPU and writes all three
+training bundles for the five full-cohort models to
+`rebuild/training_inputs/colab/`. Model training runs separately in the
+notebooks listed below.
+
+For another rebuild, use `--output PATH` to choose a new output directory.
+Pass `--compare PATH` with a directory
 containing the original full training ZIPs to check
 the rebuilt model inputs against the archived training ZIPs. The comparison
 checks the member contents because notebook source, ZIP metadata, and
@@ -135,7 +141,7 @@ pass a directory with the same layout to `--source-root`.
 | DepMap expression and model metadata | `DepMap_expression/OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv` and `Model.csv` |
 | Project structure decisions | `data/processed/drug_graphs/drug_smiles_manual_supplied.csv` |
 | XGDP reference snapshot | `Reference/XGDP_source/landmark_genes.txt`, `source_commit.txt`, and `utils_preproc.py` |
-| DepMap raw counts, embedding rebuild only | `DepMap_expression/OmicsExpressionRawReadCountHumanAllGenes.csv` |
+| DepMap raw counts | `DepMap_expression/OmicsExpressionRawReadCountHumanAllGenes.csv` |
 
 For the embedding rebuild, supply the pinned model assets in
 `tmp/10_embedding_models/` or pass `--model-assets PATH`. The runner's
@@ -154,7 +160,7 @@ run first to reproduce the cross-check used by the full-cohort embedding work.
 | 03 | Ordered 978-gene landmark inputs and gene manifest |
 | 04 and 05 | Selected SMILES, graph tables, graph tensors, and matched response pairs |
 | 09A and 09B | Seed-42 adaptation pools and fixed tests, then the grouped base split and `09_base_training_bundle.zip` |
-| 10, 13, 14, 14B, 16, and 16B, with embeddings enabled | Full-cohort CellWhisperer and Geneformer 12L embeddings and the corresponding training ZIPs |
+| 10, 13, 14, 14B, 16, and 16B | Full-cohort CellWhisperer and Geneformer 12L embeddings and the corresponding training ZIPs |
 
 The base ZIP supplies `pairs_with_splits.csv`, `expression.csv`, and
 `graphs.pt` to notebooks 09C, 09D, and 19. The embedding build adds
@@ -194,7 +200,7 @@ match the source manifest. The setup command below prepares the model assets bef
 
 If you already have the project cache, verify it locally:
 
-```powershell
+```bash
 python scripts/setup_embedding_assets.py
 ```
 
@@ -205,9 +211,8 @@ extracts just the projection tensors from that checkpoint. The upstream
 checkpoint download is about 1.46 GB. To use an existing copy, pass
 `--cellwhisperer-checkpoint PATH`.
 
-```powershell
+```bash
 python scripts/setup_embedding_assets.py --download --hgnc "path/to/hgnc_complete_set.txt"
-python scripts/rebuild_from_source.py --output rebuild/embeddings --with-embeddings
 ```
 
 Setup checks each file against the manifest before placing it in

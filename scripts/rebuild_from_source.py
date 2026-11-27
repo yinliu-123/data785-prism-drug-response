@@ -1,4 +1,4 @@
-"""Rebuild PRISM training inputs in a new directory using the preparation notebooks."""
+"""Rebuild the training bundles for all five full-cohort PRISM models."""
 import argparse
 import hashlib
 import json
@@ -10,12 +10,15 @@ from time import perf_counter
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE_STEPS = ('01_', '02_', '03_', '04_', '05_', '09A_', '09B_')
-BASE_INPUTS = (
+DEFAULT_OUTPUT = ROOT / 'rebuild' / 'training_inputs'
+NOTEBOOK_STEPS = ('01_', '02_', '03_', '04_', '05_', '09A_', '09B_',
+                  '10_', '13_', '14_', '14B_', '16_', '16B_')
+SOURCE_INPUTS = (
     'PRISM__screening/secondary-screen-dose-response-curve-parameters.csv',
     'PRISM__screening/secondary-screen-cell-line-info.csv',
     'DepMap_expression/OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv',
     'DepMap_expression/Model.csv',
+    'DepMap_expression/OmicsExpressionRawReadCountHumanAllGenes.csv',
     'Reference/XGDP_source/landmark_genes.txt',
     'Reference/XGDP_source/source_commit.txt',
     'Reference/XGDP_source/utils_preproc.py',
@@ -23,8 +26,10 @@ BASE_INPUTS = (
 )
 TRAINERS = (
     '09C_colab_base_training.ipynb',
+    '09D_colab_base_cross_attention.ipynb',
     '15_colab_full_cellwhisperer_mha.ipynb',
     '17_colab_full_geneformer_12l_mha.ipynb',
+    '19_colab_base_landmark_transformer_mha.ipynb',
 )
 EMBEDDING_ASSETS = (
     'hgnc_complete_set.txt',
@@ -116,34 +121,31 @@ def main():
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', required=True, type=Path, help='New rebuild directory.')
+    parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT,
+                        help='New rebuild directory (default: rebuild/training_inputs in the repository).')
     parser.add_argument('--source-root', type=Path, default=ROOT, help='Directory holding source inputs.')
-    parser.add_argument('--with-embeddings', action='store_true', help='Also rebuild both full expression embedding bundles.')
     parser.add_argument('--model-assets', type=Path, help='Directory with the pinned embedding assets.')
     parser.add_argument('--compare', type=Path, help='Directory holding reference training ZIPs.')
     args = parser.parse_args()
     source = args.source_root.resolve()
     output = args.output.resolve()
     reference = args.compare.resolve() if args.compare else None
-    steps = BASE_STEPS
-    inputs = {name: source / name for name in BASE_INPUTS}
-    if args.with_embeddings:
-        assets = (args.model_assets or source / 'tmp/10_embedding_models').resolve()
-        raw = 'DepMap_expression/OmicsExpressionRawReadCountHumanAllGenes.csv'
-        inputs[raw] = source / raw
-        inputs.update({f'tmp/10_embedding_models/{name}': assets / name for name in EMBEDDING_ASSETS})
-        steps += ('10_', '13_', '14_', '14B_', '16_', '16B_')
+    assets = (args.model_assets or source / 'tmp/10_embedding_models').resolve()
+    inputs = {name: source / name for name in SOURCE_INPUTS}
+    inputs.update({f'tmp/10_embedding_models/{name}': assets / name for name in EMBEDDING_ASSETS})
     missing = [str(path) for path in inputs.values() if not path.is_file()]
     if missing:
         parser.error('Missing source inputs:\n  ' + '\n  '.join(missing))
     archives = {BASE_ARCHIVE: BASE_MEMBERS}
-    if args.with_embeddings:
-        archives.update({name: (*BASE_MEMBERS, member) for name, member in EMBEDDING_ARCHIVES.items()})
+    archives.update({name: (*BASE_MEMBERS, member) for name, member in EMBEDDING_ARCHIVES.items()})
     if reference:
         for name in archives:
             if not (reference / name).is_file():
                 parser.error(f'Missing reference ZIP: {reference / name}')
-    output.mkdir(parents=True, exist_ok=False)
+    try:
+        output.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        parser.error(f'Output already exists: {output}. Choose a new directory with --output PATH.')
     for name, path in inputs.items():
         copy_input(path, output / name)
     for name in ('PROJECT_CONTEXT.md', 'scripts/xgdp_atom_features.py'):
@@ -156,7 +158,7 @@ def main():
         if path.is_dir():
             sys.path.append(str(path))
     os.chdir(output)
-    for prefix in steps:
+    for prefix in NOTEBOOK_STEPS:
         path, = (ROOT / 'notebooks').glob(f'{prefix}*.ipynb')
         execute_notebook(path)
 
