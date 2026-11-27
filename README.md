@@ -56,35 +56,45 @@ If you open a new terminal, run `source .venv/bin/activate` from the project fol
 
 ## Quick start
 
-From the project folder, use the local Python environment with PyTorch,
-PyTorch Geometric, NumPy, and pandas. These demos use the compact bundles in
-`demo_inputs/` and the archived best weights in `results/`.
+## Quick start
 
-```powershell
+Run these commands from the project folder with the virtual environment active. The demo supports two modes for the five full-cohort models listed below. Both modes score the same eight drug–cell line validation pairs. The bundles in `demo_inputs/` package those pairs in the formats required by the different models.
+
+Use `--model` to select a model. The default is `CellWhisperer_GAT_MHA`. To see the command options, run:
+
+```bash
 python run_project.py demo --help
-python run_project.py demo --model CNN_GAT_MHA
+```
+
+### Score with pretrained weights
+
+Add `--pretrained` to load the selected model’s best checkpoint from `results/`. The demo scores the eight validation pairs and checks the predictions against the archived validation output.
+
+```bash
 python run_project.py demo --model CellWhisperer_GAT_MHA --pretrained
 ```
 
-Model names follow `ExpressionBranch_GraphBranch_Fusion`. Choose the model using
-`--model`. The default is `CellWhisperer_GAT_MHA`. Add `--pretrained` to score
-with the selected experiment's best checkpoint.
+### Run a short training demo
 
-| Model | Reference cohort | Best checkpoint epoch |
-|---|---|---:|
-| `CNN_GAT_concat` | Full base | 28 |
-| `CNN_GAT_MHA` | Full base | 26 |
-| `Transformer_GAT_MHA` | Full base | 28 |
-| `CellWhisperer_GAT_MHA` | Full base | 26 |
-| `Geneformer12L_GAT_MHA` | Full base | 18 |
-| `GeneformerV1_GAT_MHA` | Breast pilot | 10 |
+Run the demo without `--pretrained` to start with fresh weights.The demo trains for one epoch on 16 training pairs, with four optimizer steps, scores the same eight validation pairs, and saves the demo weights. This run shows how the training and scoring workflow works. Use the report for full validation metrics.
 
-Fresh mode takes four optimizer steps on 16 training pairs, then scores eight
-validation pairs and saves demo weights. Pretrained mode scores the same eight
-pairs for the selected model and checks the predictions against the archived
-validation output. The demo RMSE applies to those eight pairs. Each invocation
-writes `predictions.csv` and `metrics.json` to a new results directory. Use
-`--output` to specify a new directory yourself.
+```bash
+python run_project.py demo --model CNN_GAT_MHA
+```
+
+Both modes report RMSE on the eight demo validation pairs and write `predictions.csv` and `metrics.json` to a new output directory. Use `--output PATH` to choose that directory.
+
+### Available models
+
+All five models were trained on the full base cohort. Model names follow the `ExpressionBranch_GraphBranch_Fusion` format.
+
+| Model | Best checkpoint epoch |
+|---|---:|
+| `CNN_GAT_concat` | 28 |
+| `CNN_GAT_MHA` | 26 |
+| `Transformer_GAT_MHA` | 28 |
+| `CellWhisperer_GAT_MHA` | 26 |
+| `Geneformer12L_GAT_MHA` | 18 |
 
 ## Reproduce the report tables on CPU
 
