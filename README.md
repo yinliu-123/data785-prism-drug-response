@@ -114,8 +114,14 @@ CPU. Use the [training notebooks](#train-from-the-rebuilt-bundles) separately
 to fit the models.
 
 1. Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
-   and extract it into the project folder. Confirm that `PRISM__screening/`
-   and `DepMap_expression/` are alongside `run_project.py`.
+   and extract it into the project folder. From that folder, run:
+
+   ```bash
+   ls -d run_project.py PRISM__screening/ DepMap_expression/
+   ```
+
+   All three paths should be listed. If either folder is missing, check
+   whether the ZIP extracted into an extra subfolder.
 2. Prepare the files used to generate the CellWhisperer and Geneformer
    embeddings. From the project folder with the virtual environment active,
    provide the `hgnc_complete_set.txt` snapshot from the
