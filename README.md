@@ -176,20 +176,25 @@ See [`rebuild_source_manifest.json`](rebuild_source_manifest.json) for the filen
 
 ### Train from the rebuilt bundles
 
-Upload the selected trainer and its matching ZIP to a GPU Colab session.
-Use the Files panel to upload the ZIP to session storage, then run the
-notebook. The input cell checks the archive before training. The prepared
-bundle contains the base train and validation labels. Run the adaptation
-notebooks separately using the rebuilt reservation tables.
+Choose a model from the table. The notebooks are in `notebooks/`, and the rebuild writes the training bundles to `rebuild/training_inputs/colab/`.
 
-For a fresh full-length rerun, set the full-mode `max_epochs` to 30 in
-notebooks 09C, 09D, or 15. Those local templates are set to 10. Notebooks 17
-and 19 already use 30. The original CNN and CellWhisperer runs used
-continuations. Their archived notebooks and run configurations preserve the
-original procedure. GPU hardware and library differences can affect the
-exact training trajectory.
+| Model | Training notebook | Training bundle |
+|---|---|---|
+| `CNN_GAT_concat` | `09C_colab_base_training.ipynb` | `09_base_training_bundle.zip` |
+| `CNN_GAT_MHA` | `09D_colab_base_cross_attention.ipynb` | `09_base_training_bundle.zip` |
+| `Transformer_GAT_MHA` | `19_colab_base_landmark_transformer_mha.ipynb` | `09_base_training_bundle.zip` |
+| `CellWhisperer_GAT_MHA` | `15_colab_full_cellwhisperer_mha.ipynb` | `15_full_cellwhisperer_bundle.zip` |
+| `Geneformer12L_GAT_MHA` | `17_colab_full_geneformer_12l_mha.ipynb` | `17_full_geneformer_12l_bundle.zip` |
 
-Source catalogs are available from the [Broad PRISM Repurposing resource](https://depmap.org/repurposing/),
-the [DepMap data portal](https://depmap.org/portal/download/), and the
-[HGNC archive](https://www.genenames.org/download/archive/). Select files that
-match the source manifest.
+#### Example: Train `Transformer_GAT_MHA` in Google Colab
+
+1. **Open the notebook.** In [Google Colab](https://colab.research.google.com/), choose **File → Upload notebook** and select `notebooks/19_colab_base_landmark_transformer_mha.ipynb`.
+2. **Select a GPU.** Choose **Runtime → Change runtime type**, select **T4 GPU** if available, and connect to the runtime.
+3. **Upload the bundle.** Open the **Files** panel in the left sidebar and click **Upload to session storage**. Select `rebuild/training_inputs/colab/09_base_training_bundle.zip` from your computer. Wait for the upload to finish. The notebook expects the ZIP at `/content/09_base_training_bundle.zip` and checks it before extracting it.
+4. **Train the model.** Leave `RUN_MODE = 'full'` and `RESUME_RUN = None` for a new training run. Choose **Runtime → Run all**. In notebook 19, full mode trains on the full base split for up to 30 epochs with early stopping. Set `RUN_MODE = 'smoke'` before running if you want a one-epoch check on a small subset.
+5. **Find and export the results.** Training saves its outputs in a new timestamped folder under `/content/xgdp19_results/`. The final notebook cell exports two ZIPs alongside that folder:
+   - `*_best_weights_reports.zip` contains the best checkpoint, validation predictions, and run reports.
+   - `*_full.zip` contains the full run directory, including the optimizer checkpoints needed to resume training.
+6. **Download the ZIP you need.** In the **Files** panel, open `xgdp19_results`, then use the menu next to the ZIP and select **Download**. Download it before ending the session because Colab runtime storage is temporary.
+
+The other notebooks follow the same workflow with their matching bundles and result folders. For a fresh 30-epoch run with 09C, 09D, or 15, set `max_epochs` to `30` in the `full` configuration before running. Notebooks 17 and 19 already use that setting.
