@@ -190,8 +190,15 @@ Choose a model from the table. The notebooks are in `notebooks/`, and the rebuil
 
 1. **Open the notebook.** In [Google Colab](https://colab.research.google.com/), choose **File → Upload notebook** and select `notebooks/19_colab_base_landmark_transformer_mha.ipynb`.
 2. **Select a GPU.** Choose **Runtime → Change runtime type**, select **T4 GPU** if available, and connect to the runtime.
+
+   A full 30-epoch run can take about two hours on a T4 and may be interrupted
+   on the free tier. For a shorter free-tier run, change `max_epochs` from `30`
+   to `10` in the `'full'` configuration before running the notebook. This
+   still trains on the full training split, but the checkpoint and validation
+   metrics may differ from the reported run. [Colab resource limits](https://research.google.com/colaboratory/faq.html#resource-limits)
+
 3. **Upload the bundle.** Open the **Files** panel in the left sidebar and click **Upload to session storage**. Select `rebuild/training_inputs/colab/09_base_training_bundle.zip` from your computer. Wait for the upload to finish. The notebook expects the ZIP at `/content/09_base_training_bundle.zip` and checks it before extracting it.
-4. **Train the model.** Leave `RUN_MODE = 'full'` and `RESUME_RUN = None` for a new training run. Choose **Runtime → Run all**. In notebook 19, full mode trains on the full base split for up to 30 epochs with early stopping. Set `RUN_MODE = 'smoke'` before running if you want a one-epoch check on a small subset.
+4. **Train the model.** Leave `RUN_MODE = 'full'` and `RESUME_RUN = None` for a new training run. Choose **Runtime → Run all**. The notebook trains on the full base split up to the `max_epochs` limit, with early stopping. Set `RUN_MODE = 'smoke'` before running if you want a one-epoch check on a small subset.
 5. **Find and export the results.** Training saves its outputs in a new timestamped folder under `/content/xgdp19_results/`. The final notebook cell exports two ZIPs alongside that folder:
    - `*_best_weights_reports.zip` contains the best checkpoint, validation predictions, and run reports.
    - `*_full.zip` contains the full run directory, including the optimizer checkpoints needed to resume training.
