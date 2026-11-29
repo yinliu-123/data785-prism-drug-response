@@ -7,7 +7,7 @@ Each model has two branches. One encodes the gene expression profile, and the ot
 Model names follow the format `gene.expression.embedding_graph.embedding_combine`. The three parts identify the gene expression embedding method, the molecular graph embedding method, and the method used to combine them.<br>
 The main model comparison uses the same fixed data split from notebook `09B`. The target adaptation experiments use separate held-out sets of drug–cell line pairs for acquisition and testing.
 
-See [Report.pdf](Report.pdf) for detailed data source, data process methods, model architectures, technical specifications, and performance metrics.
+See [Reports.pdf](Reports.pdf) for the data sources, preprocessing methods, model architectures, technical specifications, and performance metrics.
 
 ## Setup
 
