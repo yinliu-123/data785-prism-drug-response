@@ -1,5 +1,5 @@
 # Multimodal Learning for Drug Response Prediction in Cancer
-This coursework submission shows how to rebuild the dataset from source data, reproduce the main modeling results, and run the demo. For the final model and application, see [CellWhisper_GAT_MHA](REPO_URL_PLACEHOLDER).
+This coursework submission shows how to rebuild the dataset from source data, reproduce the main modeling results, and run the demo. For the final model and application, see [CellWhisper_GAT_MHA](https://github.com/yinliu-123/CellWhisper_GAT_MHA).
 
 ## Project design
 The models use a drug’s molecular graph and a cancer cell line’s gene expression profile to predict the PRISM drug response area under the curve (AUC) for that drug–cell line pair.<br>
@@ -104,14 +104,13 @@ python run_project.py report
 
 The command reproduces the report tables from archived results without rerunning training or fine-tuning. It creates a new folder under `report_outputs/` with these files:
 
-- **Model training:** `validation_comparison.csv` contains the metrics for [Table X placeholder], recomputed from archived validation predictions and checked against the original run reports. `learning_curves.png` shows the training curves.
+- **Model training:** `validation_comparison.csv` contains the metrics for Table 2, recomputed from archived validation predictions and checked against the original run reports. `learning_curves.png` shows the training curves.
 - **Fine-tuning:** `adaptation_comparison.csv` contains the recomputed metrics for every archived target and label budget. See the [full fine-tuning results](reports/fine_tuning_results.csv).
 
 ## Rebuild from source
 
 This workflow prepares the training inputs for all five full-cohort models on
-CPU. Use the [training notebooks](#train-from-the-rebuilt-bundles) separately
-to fit the models.
+CPU. 
 
 1. Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
    and extract it into the project folder. From that folder, run:
