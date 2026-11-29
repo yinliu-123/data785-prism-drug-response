@@ -1,17 +1,17 @@
 # Multimodal Learning for Drug Response Prediction in Cancer
-This coursework submission shows how to rebuild the dataset from source data, reproduce the main modeling results, and run the demo. For the final model and application, see [CellWhisper_GAT_MHA](https://github.com/yinliu-123/CellWhisper_GAT_MHA).
+This coursework submission shows how to run the demo， rebuild the dataset from source data, reproduce the main modeling results, and run fine-tune. For the final model and application, see [CellWhisper_GAT_MHA](https://github.com/yinliu-123/CellWhisper_GAT_MHA).
 
 ## Project design
 The models use a drug’s molecular graph and a cancer cell line’s gene expression profile to predict the PRISM drug response area under the curve (AUC) for that drug–cell line pair.<br>
-Each model has two branches. One encodes the gene expression profile, and the other uses a graph attention network (GAT) to encode the drug’s molecular graph. All model variants use GAT for the molecular branch, following a prior study. The experiments compare five gene expression embedding methods (list to be added) and two ways to combine the embeddings: concatenation and multi-head attention (MHA).<br>
+Each model has two branches. One encodes the gene expression profile, and the other uses a graph attention network (GAT) to encode the drug’s molecular graph. All model variants use GAT for the molecular branch, following a prior study. The experiments compare 4 gene expression embedding methods including CNN, transformer, pretrained model Geneformer and pretrained model CellWhisper and two ways to combine the embeddings: concatenation and multi-head attention (MHA).<br>
 Model names follow the format `gene.expression.embedding_graph.embedding_combine`. The three parts identify the gene expression embedding method, the molecular graph embedding method, and the method used to combine them.<br>
 The main model comparison uses the same fixed data split from notebook `09B`. The target adaptation experiments use separate held-out sets of drug–cell line pairs for acquisition and testing.
 
-See [Reports.pdf](Reports.pdf) for the data sources, preprocessing methods, model architectures, technical specifications, and performance metrics.
+See [Reports.pdf](Reports.pdf) for detailed data sources, preprocessing methods, model architectures, technical specifications, and performance metrics.
 
 ## Setup
 
-These commands are for Ubuntu 24.04 LTS and Python 3.12. They install the CPU build of PyTorch for the quick start, report, and source data preparation.
+These commands are for Ubuntu 24.04 LTS and Python 3.12. Other Linux distributions with Python 3.12 can follow the same steps, but the package installation commands may differ. They install the CPU build of PyTorch for the quick start, report, and source data preparation.
 
 1. Check your Ubuntu version and install Git and Python 3.12.
 
