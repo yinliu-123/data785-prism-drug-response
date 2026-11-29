@@ -113,9 +113,11 @@ This workflow prepares the training inputs for all five full-cohort models on
 CPU. 
 
 1. Download [grading-repo-source-data.zip](https://github.com/yinliu-123/data785-prism-drug-response/releases/download/coursework-artifacts-v1/grading-repo-source-data.zip)
-   and extract it into the project folder. From that folder, run:
+   and place it alongside `run_project.py`. From the project folder with the
+   virtual environment active, extract the ZIP and check the resulting paths:
 
    ```bash
+   python -m zipfile -e grading-repo-source-data.zip .
    ls -d run_project.py PRISM__screening/ DepMap_expression/
    ```
 
@@ -135,6 +137,7 @@ CPU.
    The verification command should report `All 9 assets verified` in
    `tmp/10_embedding_models/`.
 3. Run the rebuild from the same project folder and virtual environment.
+   This may take 10–15 minutes.
 
    ```bash
    python scripts/rebuild_from_source.py
@@ -162,12 +165,10 @@ input filenames and checksums.
 | 03 | Expression inputs for 978 landmark genes and a manifest that records their order |
 | 04 and 05 | Selected SMILES, molecular graph tables and tensors, and drug–cell line pairs linked to those graphs |
 | 09A | Fine-tuning cohorts reserved with seed 42, including target assignments, acquisition candidates and labels, and fixed test labels |
-| 09B | Grouped base training and validation splits, packaged in `09_base_training_bundle.zip` |
+| 09B | `09_base_training_bundle.zip` contains split assignments (`pairs_with_splits.csv`), landmark gene expression (`expression.csv`), landmark gene order (`landmark_gene_manifest.csv`), molecular graph tensors (`graphs.pt`), `protocol.json`, `manifest.json`, and `09C_source.ipynb`. |
 | 10 and 13 | Breast-cohort embeddings for comparing TPM and raw-count inputs |
-| 14 and 14B | Full-cohort CellWhisperer embeddings, packaged in `15_full_cellwhisperer_bundle.zip` |
-| 16 and 16B | Full-cohort Geneformer 12L embeddings, packaged in `17_full_geneformer_12l_bundle.zip` |
-
-The base bundle contains the split assignments (`pairs_with_splits.csv`), landmark gene expression (`expression.csv`), and molecular graph tensors (`graphs.pt`). Notebooks 09C, 09D, and 19 use this bundle. Notebook 15 uses the CellWhisperer bundle, which adds `cellwhisperer.csv`. Notebook 17 uses the Geneformer 12L bundle, which adds `geneformer_12l.csv`.
+| 14 and 14B | `15_full_cellwhisperer_bundle.zip` contains `pairs_with_splits.csv`, `expression.csv`, `landmark_gene_manifest.csv`, `graphs.pt`, full-cohort CellWhisperer embeddings (`cellwhisperer.csv`), `embedding_provenance.json`, `protocol.json`, `manifest.json`, and `15_source.ipynb`. |
+| 16 and 16B | `17_full_geneformer_12l_bundle.zip` contains `pairs_with_splits.csv`, `expression.csv`, `landmark_gene_manifest.csv`, `graphs.pt`, full-cohort Geneformer 12L embeddings (`geneformer_12l.csv`), `embedding_provenance.json`, `protocol.json`, `manifest.json`, and `17_source.ipynb`. |
 
 The rebuild prepares these inputs on CPU. The five training notebooks use the resulting bundles in a separate GPU runtime.
 
@@ -206,6 +207,10 @@ Choose a model from the table. The notebooks are in `notebooks/`, and the rebuil
 The other notebooks follow the same workflow with their matching bundles and result folders. For a fresh 30-epoch run with 09C, 09D, or 15, set `max_epochs` to `30` in the `full` configuration before running. Notebooks 17 and 19 already use that setting.
 
 ### Fine-tune CellWhisperer on reserved targets
+
+Fine-tuning loads the pretrained CellWhisperer weights from the demo and report
+ZIP and uses data produced by [Rebuild from source](#rebuild-from-source).
+You can skip [Train from the rebuilt bundles](#train-from-the-rebuilt-bundles).
 
 The [full fine-tuning results](reports/fine_tuning_results.csv) list fixed-test
 RMSE and MAE for every archived target and label budget. The demo and report ZIP
