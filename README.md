@@ -105,7 +105,7 @@ python run_project.py report
 The command reproduces the report tables from archived results without rerunning training or fine-tuning. It creates a new folder under `report_outputs/` with these files:
 
 - **Model training:** `validation_comparison.csv` contains the metrics for Table 2, recomputed from archived validation predictions and checked against the original run reports. `learning_curves.png` shows the training curves.
-- **Fine-tuning:** `adaptation_comparison.csv` contains the recomputed metrics for every archived target and label budget. See the [full fine-tuning results](reports/fine_tuning_results.csv).
+- **Fine-tuning:** `adaptation_comparison.csv` contains the recomputed metrics in Table 3 and [full fine-tuning results](reports/fine_tuning_results.csv) for every archived target and label budget. 
 
 ## Rebuild from source
 
