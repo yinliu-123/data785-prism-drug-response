@@ -1,4 +1,4 @@
-"""Run the fixed-budget CellWhisperer known-target adaptation experiment."""
+"""Run fixed-budget CellWhisperer fine-tuning for known or held-out targets."""
 import argparse
 import ast
 import io
@@ -25,9 +25,6 @@ PAIR = ['graph_id', 'depmap_id']
 BASE = ROOT / 'results/2026-11-23_223256_full_cellwhisperer_mha_full_seed42_cfb7a9_cap30'
 NOTEBOOK = ROOT / 'notebooks/15_colab_full_cellwhisperer_mha.ipynb'
 CHECKPOINT = BASE / 'cellwhisperer/checkpoints/best_weights.pt'
-SPLIT = ROOT / 'data/processed/target_adaptation_seed42'
-BUNDLE = ROOT / 'colab/15_full_cellwhisperer_bundle.zip'
-FEATURES = ROOT / 'results/full_raw_count_cellwhisperer/cellwhisperer_clip_v1_raw_counts.csv'
 BUDGET = 10
 MC_PASSES = 50
 MC_SEED = 42
@@ -113,6 +110,8 @@ def rmse(values):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--rebuild-dir', type=Path, default=ROOT,
+                        help='Directory containing the rebuilt training inputs (default: project root).')
     parser.add_argument('--axis', choices=['graph_id', 'depmap_id'], default='graph_id')
     parser.add_argument('--kind', choices=['known', 'new'], default='known')
     parser.add_argument('--budget', type=int, default=BUDGET)
@@ -122,22 +121,35 @@ def main():
     axis = args.axis
     kind = args.kind
     target_column = 'drug' if axis == 'graph_id' else 'cell_line'
+    split = args.rebuild_dir / 'data/processed/target_adaptation_seed42'
+    bundle = args.rebuild_dir / 'colab/15_full_cellwhisperer_bundle.zip'
+    features = args.rebuild_dir / 'results/full_raw_count_cellwhisperer/cellwhisperer_clip_v1_raw_counts.csv'
+    graph_path = args.rebuild_dir / 'data/processed/drug_gnn_inputs/graph_tensors.pt'
+    reference = BASE / 'cellwhisperer/predictions/validation_best.csv'
+    required = [CHECKPOINT, reference, NOTEBOOK, bundle, features]
+    required.extend(split / name for name in ('targets.csv', 'acquisition_candidates.csv',
+                    'pair_assignments.csv', 'acquisition_labels.csv', 'fixed_test_labels.csv'))
+    if kind == 'new' and axis == 'graph_id':
+        required.append(graph_path)
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        parser.error('Missing fine-tuning inputs:\n  ' + '\n  '.join(missing))
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(4)
     model = load_base()
-    with zipfile.ZipFile(BUNDLE) as archive:
+    with zipfile.ZipFile(bundle) as archive:
         raw = torch.load(io.BytesIO(archive.read('graphs.pt')), map_location='cpu', weights_only=True)
         base = pd.read_csv(io.BytesIO(archive.read('pairs_with_splits.csv')), usecols=PAIR).drop_duplicates()
     graphs = {key: Data(x=value['x'].float(), edge_index=value['edge_index'].long())
               for key, value in raw.items()}
-    embeddings = pd.read_csv(FEATURES, index_col=0)
-    targets = pd.read_csv(SPLIT / 'targets.csv').query("kind == @kind and axis == @axis")
+    embeddings = pd.read_csv(features, index_col=0)
+    targets = pd.read_csv(split / 'targets.csv').query("kind == @kind and axis == @axis")
     assert len(targets) == (5 if kind == 'known' else 1)
     if not 1 <= budget <= targets.pool_pairs.min():
         parser.error('--budget must be positive and fit every selected pool')
-    candidates = pd.read_csv(SPLIT / 'acquisition_candidates.csv')
+    candidates = pd.read_csv(split / 'acquisition_candidates.csv')
     assert list(candidates.columns) == PAIR + ['experiment']
-    assignments = pd.read_csv(SPLIT / 'pair_assignments.csv')
+    assignments = pd.read_csv(split / 'pair_assignments.csv')
     assert len(base.merge(assignments.query("partition != 'base'"), on=PAIR)) == 0
     if kind == 'new':
         assert not base[axis].isin(targets.target_id).any()
@@ -145,11 +157,10 @@ def main():
         if axis == 'graph_id':
             graph_id = targets.target_id.item()
             assert graph_id not in graphs
-            graph_path = ROOT / 'data/processed/drug_gnn_inputs/graph_tensors.pt'
             held_out = torch.load(graph_path, map_location='cpu', weights_only=True)[graph_id]
             assert held_out['x'].shape[1] == 334 and torch.isfinite(held_out['x']).all()
             graphs[graph_id] = Data(x=held_out['x'].float(), edge_index=held_out['edge_index'].long())
-    stored = pd.read_csv(BASE / 'cellwhisperer/predictions/validation_best.csv').head(16)
+    stored = pd.read_csv(reference).head(16)
     with torch.no_grad():
         got = model.head(fused_features(model, list(batch_features(stored, graphs, embeddings)))).flatten()
     np.testing.assert_allclose(got.numpy(), stored.predicted_auc, atol=3e-5, rtol=1e-5)
@@ -187,7 +198,7 @@ def main():
     selected = pd.concat(selections, ignore_index=True)
     selected.to_csv(out / 'selected_pairs.csv', index=False)
     pd.concat(scores, ignore_index=True).to_csv(out / 'candidate_uncertainty.csv', index=False)
-    labels = pd.read_csv(SPLIT / 'acquisition_labels.csv', usecols=KEYS + ['auc'])
+    labels = pd.read_csv(split / 'acquisition_labels.csv', usecols=KEYS + ['auc'])
     labels = selected[KEYS].drop_duplicates().merge(labels, on=KEYS, validate='one_to_many')
     labels = labels.groupby(KEYS, as_index=False).agg(auc=('auc', 'mean'), response_rows=('auc', 'size'))
     labeled = selected.merge(labels, on=KEYS, validate='many_to_one')
@@ -201,7 +212,7 @@ def main():
     torch.save({key: head.state_dict() for key, head in heads.items()}, out / 'adapted_heads.pt')
 
     # Load fixed test responses only after every selection and optimizer update is complete.
-    fixed = pd.read_csv(SPLIT / 'fixed_test_labels.csv', usecols=KEYS + ['auc'])
+    fixed = pd.read_csv(split / 'fixed_test_labels.csv', usecols=KEYS + ['auc'])
     fixed = fixed.groupby(KEYS, as_index=False).agg(auc=('auc', 'mean'), response_rows=('auc', 'size'))
     metrics, predictions = [], []
     for target in targets.itertuples(index=False):

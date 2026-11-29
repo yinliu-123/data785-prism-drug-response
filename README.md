@@ -105,7 +105,7 @@ python run_project.py report
 The command reproduces the report tables from archived results without rerunning training or fine-tuning. It creates a new folder under `report_outputs/` with these files:
 
 - **Model training:** `validation_comparison.csv` contains the metrics for [Table X placeholder], recomputed from archived validation predictions and checked against the original run reports. `learning_curves.png` shows the training curves.
-- **Fine-tuning:** `adaptation_comparison.csv` contains the recomputed metrics for [Table Y placeholder].
+- **Fine-tuning:** `adaptation_comparison.csv` contains the recomputed metrics for every archived target and label budget. See the [full fine-tuning results](reports/fine_tuning_results.csv).
 
 ## Rebuild from source
 
@@ -205,3 +205,50 @@ Choose a model from the table. The notebooks are in `notebooks/`, and the rebuil
 6. **Download the ZIP you need.** In the **Files** panel, open `xgdp19_results`, then use the menu next to the ZIP and select **Download**. Download it before ending the session because Colab runtime storage is temporary.
 
 The other notebooks follow the same workflow with their matching bundles and result folders. For a fresh 30-epoch run with 09C, 09D, or 15, set `max_epochs` to `30` in the `full` configuration before running. Notebooks 17 and 19 already use that setting.
+
+### Fine-tune CellWhisperer on reserved targets
+
+The [full fine-tuning results](reports/fine_tuning_results.csv) list fixed-test
+RMSE and MAE for every archived target and label budget. The demo and report ZIP
+from [Setup](#setup) includes each run's fixed-test predictions, selected pairs,
+per-seed metrics, and protocol under `results/`.
+
+Each experiment starts from the archived epoch-26 CellWhisperer checkpoint.
+It compares the frozen base model with regression heads fine-tuned using
+uncertainty sampling and 20 independent random draws (seeds 42–61). Seed 42
+is the primary random comparison. Both methods use the same label budget and
+are evaluated on the same reserved test pairs.
+
+| Experiment | Analysis notebook | Archived label budgets per target and method | Runner options |
+|---|---|---:|---|
+| Known drugs | [20](notebooks/20_known_drug_cellwhisperer_adaptation.ipynb) | 10 | `--kind known --axis graph_id --budget 10` |
+| Known cell lines | [21](notebooks/21_known_cell_line_cellwhisperer_adaptation.ipynb) | 10, 25 | `--kind known --axis depmap_id --budget 10` or `--budget 25` |
+| Held-out drug | [22](notebooks/22_new_drug_cellwhisperer_adaptation.ipynb) | 25, 50 | `--kind new --axis graph_id --budget 25` or `--budget 50` |
+| Held-out cell line | [23](notebooks/23_new_cell_line_cellwhisperer_adaptation.ipynb) | 50, 100 | `--kind new --axis depmap_id --budget 50` or `--budget 100` |
+
+#### Example: Fine-tune on the held-out drug with 25 labels
+
+1. Complete [Setup](#setup), including extracting the demo and report ZIP into
+   the project folder. The runner loads the archived checkpoint and its
+   reference predictions from `results/`.
+2. Complete [Rebuild from source](#rebuild-from-source). The runner reads the
+   seed-42 acquisition and test splits, the CellWhisperer bundle and full
+   expression embeddings, and the held-out drug's molecular graph from the
+   rebuild output.
+3. From the project folder with the virtual environment active, run the
+   following command on CPU. If you chose a different rebuild directory, pass
+   that path to `--rebuild-dir`.
+
+   ```bash
+   python scripts/run_known_drug_cellwhisperer_adaptation.py \
+     --rebuild-dir rebuild/training_inputs \
+     --kind new --axis graph_id --budget 25 \
+     --output rebuild/adaptation/new_drug_budget25
+   ```
+
+4. Open `rebuild/adaptation/new_drug_budget25/summary.csv` to compare the
+   frozen model, uncertainty sampling, and random sampling. The same folder
+   contains the adapted heads (`adapted_heads.pt`), selected pairs
+   (`selected_pairs.csv`), and test predictions (`fixed_test_predictions.csv`).
+   Use a new `--output` directory for each rerun. To run another experiment,
+   substitute the options from the table and choose a matching output path.
