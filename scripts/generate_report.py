@@ -27,12 +27,10 @@ def generate_report(root, models, output):
             [rmse, pearson, r2], [completed['validation'][k] for k in ('rmse', 'pearson', 'r2')],
             atol=1e-7,
         )
-        cohort = 'breast pilot' if name == 'GeneformerV1_GAT_MHA' else 'full base'
-        rows.append(dict(model=name, cohort=cohort, n=len(pred), epochs=len(hist),
+        rows.append(dict(model=name, cohort='full base', n=len(pred), epochs=len(hist),
                          best_epoch=completed['best_epoch'], rmse=rmse, pearson=pearson, r2=r2))
-        if cohort == 'full base':
-            axes[0].plot(hist.epoch, hist.train_mse, label=name)
-            axes[1].plot(hist.epoch, hist.val_rmse, label=name)
+        axes[0].plot(hist.epoch, hist.train_mse, label=name)
+        axes[1].plot(hist.epoch, hist.val_rmse, label=name)
     models_table = pd.DataFrame(rows).sort_values(['cohort', 'rmse'])
     models_table.to_csv(output / 'validation_comparison.csv', index=False)
     for axis, ylabel in zip(axes, ('Training MSE', 'Validation RMSE'), strict=True):

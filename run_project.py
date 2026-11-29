@@ -40,9 +40,6 @@ MODELS = {
     'Geneformer12L_GAT_MHA': Experiment(
         '17_colab_full_geneformer_12l_mha.ipynb', '17_full_geneformer_12l_bundle.zip', 'geneformer_12l.csv',
         '2026-11-24_085250_full_geneformer_12l_mha_full_seed42_d3198f', 'geneformer_12l'),
-    'GeneformerV1_GAT_MHA': Experiment(
-        '12_colab_breast_geneformer_v1_mha.ipynb', '12_breast_geneformer_v1_bundle.zip', 'geneformer_v1.csv',
-        '2026-11-23_203219_breast_geneformer_v1_mha_full_seed42_5ee583', 'geneformer_v1'),
 }
 
 
