@@ -1,5 +1,5 @@
 # Multimodal Learning for Drug Response Prediction in Cancer
-This coursework submission shows how to run the demo， rebuild the dataset from source data, reproduce the main modeling results, and run fine-tune. For the final model and application, see [CellWhisper_GAT_MHA](https://github.com/yinliu-123/CellWhisper_GAT_MHA).
+This coursework submission shows how to run the demo, rebuild the dataset from source data, reproduce the main modeling results, and run fine-tune. For the final model and application, see [CellWhisper_GAT_MHA](https://github.com/yinliu-123/CellWhisper_GAT_MHA).
 
 ## Project design
 The models use a drug’s molecular graph and a cancer cell line’s gene expression profile to predict the PRISM drug response area under the curve (AUC) for that drug–cell line pair.<br>
